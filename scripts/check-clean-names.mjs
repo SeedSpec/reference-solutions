@@ -9,8 +9,8 @@ const thirdPartySourcePrefixes = [
     "solutions",
     "college-football-dashboard-andromeda",
     "seedspec",
-    "reference",
-    "aicanvas-andromeda-v1"
+    "context-modules",
+    "andromeda-reference"
   ),
   path.join(
     "solutions",

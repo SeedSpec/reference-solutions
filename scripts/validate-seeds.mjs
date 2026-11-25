@@ -24,8 +24,8 @@ for (const name of solutionNames) {
     if (error.code === "ENOENT") continue;
     throw error;
   }
-  if (manifest.protocol_version !== release.protocol_family) {
-    throw new Error(`${name} protocol_version must be ${release.protocol_family}`);
+  if (manifest.target_protocol !== release.protocol_family) {
+    throw new Error(`${name} target_protocol must be ${release.protocol_family}`);
   }
   if (manifest.version !== release.release_version) {
     throw new Error(`${name} first-party package version must be ${release.release_version}`);
@@ -47,8 +47,16 @@ const siblingCli = path.resolve(root, "../seedspec/packages/cli/bin/seedspec.js"
 const localCli = process.env.SEEDSPEC_CLI_BIN
   ?? (await exists(siblingCli) ? siblingCli : null);
 for (const item of packages) {
+  let inspection;
   if (localCli) {
     await execFileAsync(process.execPath, [path.resolve(localCli), "validate", item.packagePath]);
+    const { stdout } = await execFileAsync(process.execPath, [
+      path.resolve(localCli),
+      "inspect",
+      item.packagePath,
+      "--json"
+    ]);
+    inspection = JSON.parse(stdout);
   } else {
     await execFileAsync("npx", [
       "--yes",
@@ -56,6 +64,20 @@ for (const item of packages) {
       "validate",
       item.packagePath
     ]);
+    const { stdout } = await execFileAsync("npx", [
+      "--yes",
+      release.cli,
+      "inspect",
+      item.packagePath,
+      "--json"
+    ]);
+    inspection = JSON.parse(stdout);
+  }
+  if (inspection.unanchored_success_criteria.length > 0) {
+    throw new Error(
+      `${item.name} has unanchored success criteria: `
+        + inspection.unanchored_success_criteria.join(", ")
+    );
   }
   console.log(`Validated ${item.name}`);
 }

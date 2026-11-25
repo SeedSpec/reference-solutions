@@ -11,6 +11,5 @@ service provider. It has no committed realization yet.
 
 ```bash
 npx @seedspec/cli validate solutions/family-hub/seedspec
-npx @seedspec/cli lint solutions/family-hub/seedspec
-npx @seedspec/cli begin solutions/family-hub/seedspec
+npx @seedspec/cli inspect solutions/family-hub/seedspec --json
 ```

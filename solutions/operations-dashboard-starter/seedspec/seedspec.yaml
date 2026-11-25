@@ -1,40 +1,241 @@
-protocol_version: "0.3"
 id: org.seedspec.examples.operations-dashboard-starter
 name: Operations Dashboard Starter Kit
-version: "0.3.0"
 kind: application
-description: Create a role-aware internal operations dashboard around a team's records, metrics, actions, and saved views.
-
+version: 0.4.2
+target_protocol: "0.4"
+description: Create a role-aware internal operations dashboard around a team's records, metrics,
+  actions, and saved views.
 metadata:
   license: Apache-2.0
-
-definition:
-  module: primary-intent
-
-context:
-  modules:
-    - id: primary-intent
-      format: org.seedspec.intent.markdown
-      description: The package author's primary intent.
-      entrypoint: operations-dashboard.md
-      source:
-        kind: package
-        path: definition/operations-dashboard.md
-
 configuration:
-  schema: configuration/schema.json
-  example: configuration/example.yaml
-  guide: configuration/guide.md
-
-provides:
-  capabilities:
+  sections:
+    - id: general
+      name: General
+      variables:
+        - id: workspace-name
+          name: Workspace Name
+          type: string
+          description: Configure workspace name.
+          required: true
+          example: Returns Operations
+        - id: metrics
+          name: Metrics
+          type: array
+          description: Configure metrics. Each item identifies one configured entry; detailed labels remain
+            specification context.
+          required: true
+          example:
+            - open-cases
+            - cases-at-risk
+            - median-resolution-time
+          items:
+            type: string
+        - id: views
+          name: Views
+          type: string
+          description: Configure views.
+          required: true
+          example: private-and-team
+          options:
+            - private-only
+            - private-and-team
+        - id: exports
+          name: Exports
+          type: string
+          description: Configure exports.
+          required: true
+          example: authorized-view
+          options:
+            - disabled
+            - authorized-view
+    - id: record-model
+      name: Record Model
+      variables:
+        - id: record-model.singular
+          name: Singular
+          type: string
+          description: Configure record model singular.
+          required: true
+          example: case
+        - id: record-model.plural
+          name: Plural
+          type: string
+          description: Configure record model plural.
+          required: true
+          example: cases
+        - id: record-model.statuses
+          name: Statuses
+          type: array
+          description: Configure record model statuses.
+          required: true
+          example:
+            - new
+            - investigating
+            - waiting-on-customer
+            - approved
+            - resolved
+          items:
+            type: string
+    - id: freshness
+      name: Freshness
+      variables:
+        - id: freshness.stale-after-minutes
+          name: Stale After Minutes
+          type: integer
+          description: Configure freshness stale after minutes.
+          required: true
+          example: 30
+    - id: actions
+      name: Actions
+      variables:
+        - id: actions.assignment
+          name: Assignment
+          type: boolean
+          description: Configure actions assignment.
+          required: true
+          example: true
+        - id: actions.status-change
+          name: Status Change
+          type: boolean
+          description: Configure actions status change.
+          required: true
+          example: true
+        - id: actions.bulk-actions
+          name: Bulk Actions
+          type: boolean
+          description: Configure actions bulk actions.
+          required: true
+          example: true
+success:
+  sections:
+    - id: access-and-trust
+      name: Access and trust
+      criteria:
+        - id: acceptance-01
+          description: A viewer, operator, and administrator see only records, fields, metrics, and actions
+            allowed by their role and scope.
+        - id: acceptance-02
+          description: A summary count does not reveal restricted records.
+        - id: acceptance-03
+          description: Every metric displays its configured label, meaning, format, time context, and freshness.
+        - id: acceptance-04
+          description: A stale or failed metric is not presented as current or replaced by a misleading zero.
+        - id: acceptance-05
+          description: Empty, zero, unavailable, updating, stale, and restricted states are distinguishable.
+    - id: queue-and-investigation
+      name: Queue and investigation
+      criteria:
+        - id: acceptance-06
+          description: A user can search, filter, and sort configured records.
+        - id: acceptance-07
+          description: Active criteria are visible, removable, and reproducible.
+        - id: acceptance-08
+          description: Queue totals use the same filters and authorization scope as visible rows.
+        - id: acceptance-09
+          description: Opening and closing a record preserves the user's working context.
+        - id: acceptance-10
+          description: Record identity remains stable across refresh, pagination, saved views, and export.
+        - id: acceptance-11
+          description: Record detail separates current state from attributed activity history.
+    - id: views-actions-and-export
+      name: Views, actions, and export
+      criteria:
+        - id: acceptance-12
+          description: A private saved view is visible only to its creator.
+        - id: acceptance-13
+          description: Under `private-and-team`, an authorized user can publish a team view without exposing
+            records to a broader audience.
+        - id: acceptance-14
+          description: Disabled action types are unavailable.
+        - id: acceptance-15
+          description: An enabled action is authorized again when executed and records actor, time, prior
+            value, and new value.
+        - id: acceptance-16
+          description: Retrying a confirmed action does not duplicate its effect or activity.
+        - id: acceptance-17
+          description: A bulk action previews the affected count and reports every ineligible or failed record.
+        - id: acceptance-18
+          description: Partial bulk success is labeled partial rather than complete.
+        - id: acceptance-19
+          description: Under `authorized-view`, an export matches the authorized visible filter context and
+            excludes restricted fields.
+        - id: acceptance-20
+          description: An export records creator, time, filters, columns, and row count.
+        - id: acceptance-21
+          description: Under `disabled`, no export can be created.
+    - id: conflicts-and-configuration
+      name: Conflicts and configuration
+      criteria:
+        - id: acceptance-22
+          description: Concurrent edits result in one accepted current state and let the later actor review
+            the conflict.
+        - id: acceptance-23
+          description: A failed mutation creates no success activity entry.
+        - id: acceptance-24
+          description: Every current status is one of the configured values.
+        - id: acceptance-25
+          description: Historical actions remain understandable after a prospective label or status
+            configuration change.
+capabilities:
+  items:
     - id: org.seedspec.examples.operations-workbench
-      version: 1.0.0
-      contract: capabilities/operations-workbench.md
-
-components:
-  acceptance: acceptance/
-
+      name: Operations Workbench
+      description: A provider supplies an internal, role-aware workbench that combines an operational
+        overview with a searchable record queue and governed record actions. Consumers may rely on
+        explicit metric definitions, visible data freshness, stable record identity, reproducible
+        filtering, attributed changes, and exports that reflect the user's authorized view.
+context_modules:
+  - id: acceptance-evaluation
+    type: evaluation
+    description: Detailed acceptance guidance for Operations Dashboard Starter Kit.
+    path: context-modules/acceptance/EVAL.md
+    applies_to:
+      stages:
+        - verification
+      success_criteria:
+        - acceptance-01
+        - acceptance-02
+        - acceptance-03
+        - acceptance-04
+        - acceptance-05
+        - acceptance-06
+        - acceptance-07
+        - acceptance-08
+        - acceptance-09
+        - acceptance-10
+        - acceptance-11
+        - acceptance-12
+        - acceptance-13
+        - acceptance-14
+        - acceptance-15
+        - acceptance-16
+        - acceptance-17
+        - acceptance-18
+        - acceptance-19
+        - acceptance-20
+        - acceptance-21
+        - acceptance-22
+        - acceptance-23
+        - acceptance-24
+        - acceptance-25
+  - id: capability-operations-workbench
+    type: behavior
+    description: Detailed behavioral contract for org.seedspec.examples.operations-workbench.
+    path: context-modules/capability-operations-workbench/BEHAVIOR.md
+    applies_to:
+      stages:
+        - implementation
+        - verification
+      capabilities:
+        - org.seedspec.examples.operations-workbench
+  - id: configuration-guidance
+    type: reference
+    description: Guidance for configuring Operations Dashboard Starter Kit.
+    path: context-modules/configuration/REFERENCE.md
+    applies_to:
+      stages:
+        - authoring
+        - implementation
 extensions:
   org.seedspec.examples.catalog:
     audience: internal-teams

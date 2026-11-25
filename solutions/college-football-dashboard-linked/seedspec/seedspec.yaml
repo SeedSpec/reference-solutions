@@ -1,75 +1,290 @@
-protocol_version: "0.3"
 id: org.seedspec.examples.college-football-dashboard-linked
 name: College Football Dashboard — Andromeda Link Only
-version: "0.3.0"
 kind: application
-description: Track a configurable watchlist of college football teams through trustworthy scores, schedules, rankings, trends, and comparisons.
-
+version: 0.4.2
+target_protocol: "0.4"
+description: Track a configurable watchlist of college football teams through trustworthy scores,
+  schedules, rankings, trends, and comparisons.
 metadata:
   license: Apache-2.0
-
-definition:
-  module: primary-intent
-
-context:
-  modules:
-    - id: primary-intent
-      format: org.seedspec.intent.markdown
-      description: The package author's primary intent.
-      entrypoint: college-football-dashboard.md
-      source:
-        kind: package
-        path: definition/college-football-dashboard.md
-
 configuration:
-  schema: configuration/schema.json
-  example: configuration/example.yaml
-  guide: configuration/guide.md
-
-provides:
-  capabilities:
+  sections:
+    - id: general
+      name: General
+      variables:
+        - id: dashboard-name
+          name: Dashboard Name
+          type: string
+          description: Configure dashboard name.
+          required: true
+          example: Saturday Signal
+        - id: season
+          name: Season
+          type: integer
+          description: Configure season.
+          required: true
+          example: 2026
+        - id: timezone
+          name: Timezone
+          type: string
+          description: Configure timezone.
+          required: true
+          example: America/Chicago
+        - id: favorite-team-id
+          name: Favorite Team Id
+          type: string
+          description: Configure favorite team id.
+          required: true
+          example: texas
+        - id: teams
+          name: Teams
+          type: array
+          description: Configure teams. Each item identifies one configured entry; detailed labels remain
+            specification context.
+          required: true
+          example:
+            - texas
+            - ohio-state
+            - oregon
+            - notre-dame
+          items:
+            type: string
+        - id: ranking-sources
+          name: Ranking Sources
+          type: array
+          description: Configure ranking sources.
+          required: true
+          example:
+            - ap
+            - coaches
+            - cfp
+          items:
+            type: string
+        - id: comparison-metrics
+          name: Comparison Metrics
+          type: array
+          description: Configure comparison metrics.
+          required: true
+          example:
+            - win-percentage
+            - points-per-game
+            - points-allowed-per-game
+            - total-offense-yards-per-game
+          items:
+            type: string
+        - id: default-view
+          name: Default View
+          type: string
+          description: Configure default view.
+          required: true
+          example: overview
+          options:
+            - overview
+            - schedule
+            - comparison
+    - id: freshness
+      name: Freshness
+      variables:
+        - id: freshness.live-scores-seconds
+          name: Live Scores Seconds
+          type: integer
+          description: Configure freshness live scores seconds.
+          required: true
+          example: 30
+        - id: freshness.schedules-minutes
+          name: Schedules Minutes
+          type: integer
+          description: Configure freshness schedules minutes.
+          required: true
+          example: 360
+        - id: freshness.rankings-hours
+          name: Rankings Hours
+          type: integer
+          description: Configure freshness rankings hours.
+          required: true
+          example: 24
+        - id: freshness.statistics-hours
+          name: Statistics Hours
+          type: integer
+          description: Configure freshness statistics hours.
+          required: true
+          example: 12
+success:
+  sections:
+    - id: configuration-and-identity
+      name: Configuration and identity
+      criteria:
+        - id: cfd-01
+          description: The dashboard shows every configured team exactly once and gives the configured
+            favorite visual priority without hiding or changing another team's values.
+        - id: cfd-02
+          description: Provider data is mapped to configured team IDs without silently substituting or merging
+            similarly named programs.
+        - id: cfd-03
+          description: Changing the selected season changes season-scoped schedules, records, rankings, and
+            statistics together; observations from another season are not presented as part of the
+            selected season.
+    - id: overview-and-navigation
+      name: Overview and navigation
+      criteria:
+        - id: cfd-04
+          description: The initial view shows the selected season/week, freshness, all watched-team snapshots,
+            watched live or recent games, next games, and comparison context without requiring a
+            decorative welcome step.
+        - id: cfd-05
+          description: Opening a team and returning preserves the user's season, week, ranking source,
+            comparison metric, and practical navigation context.
+        - id: cfd-06
+          description: The current team, season, week, ranking source, comparison metric, and schedule filters
+            are visible and understandable wherever they affect the displayed data.
+    - id: games-and-schedules
+      name: Games and schedules
+      criteria:
+        - id: cfd-07
+          description: Scheduled, delayed, in-progress, halftime, final, postponed, and canceled games are
+            visually and semantically distinguishable.
+        - id: cfd-08
+          description: A score appears only when meaningful for the game's state. Missing scores are not
+            displayed as zero, and a final score is not cleared by a failed refresh.
+        - id: cfd-09
+          description: Every scheduled game displays a date/time with labeled timezone and a venue or explicit
+            unknown-location state.
+        - id: cfd-10
+          description: A normal refresh does not regress a final game to an earlier live state. A source
+            correction is labeled as a correction.
+    - id: rankings-and-comparison
+      name: Rankings and comparison
+      criteria:
+        - id: cfd-11
+          description: Every ranking value identifies its source and poll date.
+        - id: cfd-12
+          description: The dashboard distinguishes an explicitly unranked team from a missing or unavailable
+            ranking observation.
+        - id: cfd-13
+          description: A ranking trend preserves unknown or unranked gaps and does not draw fabricated
+            continuous observations through them.
+        - id: cfd-14
+          description: Every comparison metric shows its label, definition, unit, season scope, value, source,
+            and update time.
+        - id: cfd-15
+          description: The interface does not plot unlike units on one unlabeled scale or otherwise imply
+            direct numeric comparability where none exists.
+        - id: cfd-16
+          description: Equal values remain tied; favorite-team status does not break or disguise a tie.
+    - id: freshness-and-source-behavior
+      name: Freshness and source behavior
+      criteria:
+        - id: cfd-17
+          description: Schedule, score, ranking, and statistical data expose their source and last successful
+            update with enough specificity to explain mixed-provider data.
+        - id: cfd-18
+          description: Current, stale, updating, and unavailable data are distinguishable. A failed refresh
+            does not turn a last-known value into a current value or a misleading zero.
+        - id: cfd-19
+          description: Failure of one provider or data class does not erase still-valid data from another; the
+            affected surface explains what is unavailable.
+        - id: cfd-20
+          description: When selected providers disagree about a score or ranking, the product follows a
+            declared source of record or exposes the conflict rather than silently averaging or
+            overwriting it.
+    - id: accessibility-and-responsive-behavior
+      name: Accessibility and responsive behavior
+      criteria:
+        - id: cfd-21
+          description: Every primary control, team selection, game detail, and comparison interaction can be
+            completed with a keyboard and has a visible focus indicator.
+        - id: cfd-22
+          description: Team identity, game status, freshness, ranking state, and comparison results do not
+            rely on color alone.
+        - id: cfd-23
+          description: Every data-critical chart has an adjacent textual or tabular representation of the
+            values needed to understand it.
+        - id: cfd-24
+          description: The dashboard honors reduced-motion preferences without removing information or
+            preventing an interaction.
+        - id: cfd-25
+          description: At a 320 CSS-pixel viewport, the primary surfaces remain usable without losing
+            team/opponent identity, score/status, freshness, or source information.
+        - id: cfd-26
+          description: The realization demonstrates loading, empty, stale, unavailable, and partial data
+            states in addition to the normal populated state.
+capabilities:
+  items:
     - id: org.seedspec.examples.college-football-tracking
-      version: 1.0.0
-      contract: capabilities/college-football-tracking.md
-
-implementation_profiles:
+      name: College Football Tracking
+      description: A provider supplies a season-oriented dashboard for a configured watchlist of college
+        football teams. Consumers may rely on stable team identity, explicit game states,
+        season-scoped schedules and results, source-identified rankings, defined comparison metrics,
+        freshness reporting, and accessible alternatives for data-critical visualizations.
+context_modules:
+  - id: acceptance-evaluation
+    type: evaluation
+    description: Detailed acceptance guidance for College Football Dashboard — Andromeda Link Only.
+    path: context-modules/acceptance/EVAL.md
+    applies_to:
+      stages:
+        - verification
+      success_criteria:
+        - cfd-01
+        - cfd-02
+        - cfd-03
+        - cfd-04
+        - cfd-05
+        - cfd-06
+        - cfd-07
+        - cfd-08
+        - cfd-09
+        - cfd-10
+        - cfd-11
+        - cfd-12
+        - cfd-13
+        - cfd-14
+        - cfd-15
+        - cfd-16
+        - cfd-17
+        - cfd-18
+        - cfd-19
+        - cfd-20
+        - cfd-21
+        - cfd-22
+        - cfd-23
+        - cfd-24
+        - cfd-25
+        - cfd-26
+  - id: capability-college-football-tracking
+    type: behavior
+    description: Detailed behavioral contract for org.seedspec.examples.college-football-tracking.
+    path: context-modules/capability-college-football-tracking/BEHAVIOR.md
+    applies_to:
+      stages:
+        - implementation
+        - verification
+      capabilities:
+        - org.seedspec.examples.college-football-tracking
+  - id: configuration-guidance
+    type: reference
+    description: Guidance for configuring College Football Dashboard — Andromeda Link Only.
+    path: context-modules/configuration/REFERENCE.md
+    applies_to:
+      stages:
+        - authoring
+        - implementation
   - id: andromeda-external
-    name: External AI Canvas Andromeda
-    description: Use the externally published AI Canvas Andromeda design system and components as the preferred visual realization without carrying their source or design guidance in this package.
-    guidance: implementation/andromeda-external-profile.md
-    prerequisites:
-      - id: react-interface
-        statement: The target uses React or can faithfully adapt externally retrieved React component source without replacing a user-selected application architecture.
-        verification:
-          method: environment-inspection
-          evidence: optional
-          guidance: Inspect the target project before retrieving or installing external component code.
-    tradeoffs:
-      - Names the author's preferred component and design system without increasing the SeedSpec package size.
-      - Depends on what the external site exposes, the implementing agent's available tools, and any applicable access or licensing boundary at implementation time.
-      - Provides no bundled Andromeda source, tokens, rules, component mapping, or package-scoped implementation skill.
-    implementation_resources:
-      - org.seedspec.guidance.context7-current-docs
-
-components:
-  acceptance: acceptance/
-
-implementation_resources:
-  additional_guidance: none
-  resources:
-    - id: org.seedspec.guidance.context7-current-docs
-      kind: instructions
-      description: Optional guidance for consulting current, version-specific dependency documentation through Context7 when it is already available.
-      usage: available
-      entrypoint: context7.md
-      version: "0.1.0"
-      update_policy: exact
-      bundled:
-        path: guidance/context7/
-        version: "0.1.0"
-        digest: sha256:d8782b9cb6b78e4e791fffa81fd4e4035b0dab29e2f1886d6c5185c6464b3e38
-        compatibility: exact
-
+    type: implementation-profile
+    description: Use the externally published AI Canvas Andromeda design system and components as the
+      preferred visual realization without carrying their source or design guidance in this package.
+    path: context-modules/profiles/andromeda-external/PROFILE.md
+    applies_to:
+      stages:
+        - implementation
+  - id: context7-current-docs
+    type: reference
+    description: Optional guidance for consulting current, version-specific dependency documentation
+      through Context7 when it is already available.
+    path: context-modules/context7-current-docs/context7.md
+    applies_to:
+      stages:
+        - implementation
 extensions:
   org.seedspec.examples.catalog:
     audience: college-football-fans-and-analysts

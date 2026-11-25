@@ -11,6 +11,5 @@ no committed realization yet.
 
 ```bash
 npx @seedspec/cli validate solutions/operations-dashboard-starter/seedspec
-npx @seedspec/cli lint solutions/operations-dashboard-starter/seedspec
-npx @seedspec/cli begin solutions/operations-dashboard-starter/seedspec
+npx @seedspec/cli inspect solutions/operations-dashboard-starter/seedspec --json
 ```

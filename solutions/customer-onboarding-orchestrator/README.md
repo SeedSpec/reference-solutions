@@ -10,6 +10,5 @@ It has no committed realization yet.
 
 ```bash
 npx @seedspec/cli validate solutions/customer-onboarding-orchestrator/seedspec
-npx @seedspec/cli lint solutions/customer-onboarding-orchestrator/seedspec
-npx @seedspec/cli begin solutions/customer-onboarding-orchestrator/seedspec
+npx @seedspec/cli inspect solutions/customer-onboarding-orchestrator/seedspec --json
 ```

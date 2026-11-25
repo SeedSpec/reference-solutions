@@ -11,5 +11,5 @@ documentation for whatever stack the actual project uses.
 
 ```bash
 npx @seedspec/cli validate solutions/college-football-dashboard-plain/seedspec
-npx @seedspec/cli begin solutions/college-football-dashboard-plain/seedspec
+npx @seedspec/cli inspect solutions/college-football-dashboard-plain/seedspec --json
 ```

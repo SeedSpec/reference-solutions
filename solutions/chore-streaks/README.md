@@ -8,9 +8,5 @@
 
 ```bash
 npx @seedspec/cli validate solutions/chore-streaks/seedspec
-npx @seedspec/cli lint solutions/chore-streaks/seedspec
-npx @seedspec/cli begin solutions/chore-streaks/seedspec
-npx @seedspec/cli prepare \
-  solutions/chore-streaks/seedspec \
-  --state solutions/chore-streaks/authoring-current
+npx @seedspec/cli inspect solutions/chore-streaks/seedspec --json
 ```

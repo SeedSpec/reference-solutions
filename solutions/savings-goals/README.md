@@ -8,9 +8,5 @@
 
 ```bash
 npx @seedspec/cli validate solutions/savings-goals/seedspec
-npx @seedspec/cli lint solutions/savings-goals/seedspec
-npx @seedspec/cli begin solutions/savings-goals/seedspec
-npx @seedspec/cli prepare \
-  solutions/savings-goals/seedspec \
-  --state solutions/savings-goals/authoring-current
+npx @seedspec/cli inspect solutions/savings-goals/seedspec --json
 ```

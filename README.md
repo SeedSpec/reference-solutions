@@ -45,10 +45,6 @@ solutions/
     ├── seedspec/       distributable feature package
     └── authoring/
 
-project-inputs/
-├── applied-intent/             example package-fit decisions
-├── completion-scopes/         example project completion boundaries
-└── configuration-selections/ example package configuration choices
 ```
 
 Packages declare the protocol version they consume. This repository may update
@@ -56,14 +52,14 @@ them for a newer protocol in its own commits and releases; their source does not
 serve as protocol conformance data. The protocol repository keeps small,
 artificial fixtures for self-contained schema, runtime, and conformance tests.
 
-Each existing `authoring/` directory preserves the records produced by its
-original tool version. Those records are not rewritten for new package bytes
-and do not satisfy a current publish check. Each `realization/` is an output
-created from selected package versions. Neither is part of the sibling
-`seedspec/` package or its digest.
+Each existing `authoring/` directory preserves records produced by its original
+tool version. Those records are historical and are not rewritten for new
+package bytes. Each `realization/` is an output created from an earlier selected
+package version. Neither is part of the sibling `seedspec/` package or digest.
 
 The per-solution READMEs contain the relevant commands and clearly state when a
-solution does not yet have a committed realization.
+solution does not yet have a committed realization. Earlier project-resolution
+inputs were removed because Protocol 0.4 does not define that operation.
 
 ## Use the npm CLI
 
@@ -110,21 +106,9 @@ npx @seedspec/cli validate solutions/seedspec-authoring-system/seedspec
 See [the college-football dashboard comparison](docs/college-football-dashboard-comparison.md)
 for the controlled prompting experiment and the Context7 packaging example.
 
-Cross-solution project inputs live under `project-inputs/`. For example:
+Protocol 0.4 exposes structural inspection rather than the earlier project
+resolution workflow. Inspect any package with:
 
 ```bash
-npx @seedspec/cli resolve \
-  solutions/allowance-tracker/seedspec \
-  --applied-intent project-inputs/applied-intent/allowance-only.yaml \
-  --configuration-selections project-inputs/configuration-selections/allowance-only.yaml \
-  --completion-scope project-inputs/completion-scopes/allowance-only.yaml \
-  --output .tmp/allowance-only
-
-npx @seedspec/cli resolve \
-  solutions/hubspot-daily-metric/seedspec \
-  -i hubspot-native \
-  --applied-intent project-inputs/applied-intent/hubspot-daily-metric.yaml \
-  --configuration-selections project-inputs/configuration-selections/hubspot-daily-metric.yaml \
-  --completion-scope project-inputs/completion-scopes/hubspot-daily-metric.yaml \
-  --output .tmp/hubspot-daily-metric
+npx @seedspec/cli inspect solutions/allowance-tracker/seedspec --json
 ```

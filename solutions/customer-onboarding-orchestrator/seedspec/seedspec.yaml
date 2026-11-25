@@ -1,96 +1,229 @@
-protocol_version: "0.3"
 id: org.seedspec.examples.customer-onboarding-orchestrator
 name: Customer Onboarding Orchestrator
-version: "0.3.0"
 kind: workflow
-description: Turn an approved customer handoff into owned milestones, customer updates, escalation, and auditable completion.
-
+version: 0.4.2
+target_protocol: "0.4"
+description: Turn an approved customer handoff into owned milestones, customer updates, escalation,
+  and auditable completion.
 metadata:
   license: Apache-2.0
-
-definition:
-  module: primary-intent
-
-context:
-  modules:
-    - id: primary-intent
-      format: org.seedspec.intent.markdown
-      description: The package author's primary intent.
-      entrypoint: customer-onboarding.md
-      source:
-        kind: package
-        path: definition/customer-onboarding.md
-
 configuration:
-  schema: configuration/schema.json
-  example: configuration/example.yaml
-  guide: configuration/guide.md
-
-provides:
-  capabilities:
+  sections:
+    - id: general
+      name: General
+      variables:
+        - id: start-condition
+          name: Start Condition
+          type: string
+          description: Configure start condition.
+          required: true
+          example: approved-handoff
+          options:
+            - approved-handoff
+            - signed-agreement
+        - id: target-business-days
+          name: Target Business Days
+          type: integer
+          description: Configure target business days.
+          required: true
+          example: 30
+        - id: stalled-after-business-days
+          name: Stalled After Business Days
+          type: integer
+          description: Configure stalled after business days.
+          required: true
+          example: 3
+        - id: customer-updates
+          name: Customer Updates
+          type: string
+          description: Configure customer updates.
+          required: true
+          example: weekly-and-milestones
+          options:
+            - none
+            - milestones
+            - weekly-and-milestones
+        - id: completion-policy
+          name: Completion Policy
+          type: string
+          description: Configure completion policy.
+          required: true
+          example: required-milestones-and-owner-signoff
+          options:
+            - required-milestones
+            - required-milestones-and-owner-signoff
+        - id: required-milestones
+          name: Required Milestones
+          type: array
+          description: Configure required milestones. Each item identifies one configured entry; detailed
+            labels remain specification context.
+          required: true
+          example:
+            - handoff-accepted
+            - kickoff-complete
+            - access-ready
+            - first-value
+          items:
+            type: string
+success:
+  sections:
+    - id: start-and-ownership
+      name: Start and ownership
+      criteria:
+        - id: acceptance-01
+          description: The configured authorized start condition creates one onboarding case with one stable
+            source identity.
+        - id: acceptance-02
+          description: Replaying the same source condition creates no duplicate case, milestone, message, or
+            activity.
+        - id: acceptance-03
+          description: Missing or conflicting required handoff information is held for review or returned with
+            a specific reason rather than invented.
+        - id: acceptance-04
+          description: Every required milestone is created once with its configured owner role and
+            customer-visibility classification.
+        - id: acceptance-05
+          description: The onboarding owner can accept or return a handoff.
+    - id: coordination
+      name: Coordination
+      criteria:
+        - id: acceptance-06
+          description: An authorized milestone owner can move assigned work among eligible states.
+        - id: acceptance-07
+          description: Blocking a milestone records an owned blocker and prevents that milestone from counting
+            as complete.
+        - id: acceptance-08
+          description: Resolving a blocker does not automatically complete its milestone.
+        - id: acceptance-09
+          description: A waiver requires authority and a visible reason.
+        - id: acceptance-10
+          description: Consequential changes record actor, time, prior state, and new state.
+        - id: acceptance-11
+          description: Concurrent decisions settle on one current state and preserve accepted history.
+    - id: updates-and-escalation
+      name: Updates and escalation
+      criteria:
+        - id: acceptance-12
+          description: Customer updates include only customer-visible milestone and request data.
+        - id: acceptance-13
+          description: Internal notes, risk, commercial terms, and diagnostics never appear in a customer
+            update.
+        - id: acceptance-14
+          description: The selected update cadence is followed without creating duplicate case state.
+        - id: acceptance-15
+          description: A delivery failure is visible and retryable.
+        - id: acceptance-16
+          description: Message delivery evidence is not represented as proof that a milestone outcome occurred.
+        - id: acceptance-17
+          description: After the configured threshold without meaningful progress, one stalled episode opens
+            and one initial escalation is sent.
+        - id: acceptance-18
+          description: Retry does not duplicate the stalled episode or initial escalation.
+        - id: acceptance-19
+          description: Meaningful progress resolves the affected stalled episode; viewing or reminding alone
+            does not.
+    - id: completion-and-resilience
+      name: Completion and resilience
+      criteria:
+        - id: acceptance-20
+          description: A case becomes ready only when every required milestone is complete or explicitly
+            waived and no completion blocker remains.
+        - id: acceptance-21
+          description: Under `required-milestones-and-owner-signoff`, the case cannot complete without
+            onboarding-owner confirmation.
+        - id: acceptance-22
+          description: Completion records milestone outcomes, waivers, actor, time, and remaining non-blocking
+            follow-up.
+        - id: acceptance-23
+          description: A required external synchronization failure prevents a false claim of fully
+            synchronized completion.
+        - id: acceptance-24
+          description: External credentials and connection secrets do not appear in package material,
+            activity, or customer messages.
+        - id: acceptance-25
+          description: Historical evidence remains understandable after prospective configuration changes.
+capabilities:
+  items:
     - id: org.seedspec.examples.customer-onboarding-coordination
-      version: 1.0.0
-      contract: capabilities/customer-onboarding-coordination.md
-
-implementation_profiles:
+      name: Customer Onboarding Coordination
+      description: A provider turns one authorized customer handoff into one stable onboarding case with
+        required milestones, explicit ownership, visible blockers, configuration-governed updates,
+        escalation, and auditable completion.
+context_modules:
+  - id: acceptance-evaluation
+    type: evaluation
+    description: Detailed acceptance guidance for Customer Onboarding Orchestrator.
+    path: context-modules/acceptance/EVAL.md
+    applies_to:
+      stages:
+        - verification
+      success_criteria:
+        - acceptance-01
+        - acceptance-02
+        - acceptance-03
+        - acceptance-04
+        - acceptance-05
+        - acceptance-06
+        - acceptance-07
+        - acceptance-08
+        - acceptance-09
+        - acceptance-10
+        - acceptance-11
+        - acceptance-12
+        - acceptance-13
+        - acceptance-14
+        - acceptance-15
+        - acceptance-16
+        - acceptance-17
+        - acceptance-18
+        - acceptance-19
+        - acceptance-20
+        - acceptance-21
+        - acceptance-22
+        - acceptance-23
+        - acceptance-24
+        - acceptance-25
+  - id: capability-customer-onboarding-coordination
+    type: behavior
+    description: Detailed behavioral contract for org.seedspec.examples.customer-onboarding-coordination.
+    path: context-modules/capability-customer-onboarding-coordination/BEHAVIOR.md
+    applies_to:
+      stages:
+        - implementation
+        - verification
+      capabilities:
+        - org.seedspec.examples.customer-onboarding-coordination
+  - id: configuration-guidance
+    type: reference
+    description: Guidance for configuring Customer Onboarding Orchestrator.
+    path: context-modules/configuration/REFERENCE.md
+    applies_to:
+      stages:
+        - authoring
+        - implementation
   - id: configured-saas-stack
-    name: Configured existing SaaS stack
+    type: implementation-profile
     description: Coordinate onboarding primarily by configuring systems the organization already uses.
-    guidance: implementation/configured-saas-stack.md
-    prerequisites:
-      - id: suitable-systems
-        statement: Existing approved systems can represent the required milestones, ownership, customer-visible state, and audit history.
-        verification:
-          method: environment-inspection
-          evidence: required
-    blockers:
-      - id: no-coherent-state
-        statement: The current systems cannot expose one coherent onboarding state without misleading duplication.
-        verification:
-          method: environment-inspection
-          evidence: required
-    tradeoffs:
-      - Minimizes new operated software but is bounded by the current systems' workflow and reporting capabilities.
+    path: context-modules/profiles/configured-saas-stack/PROFILE.md
+    applies_to:
+      stages:
+        - implementation
   - id: automation-platform
-    name: Approved automation platform
-    description: Use an automation platform to coordinate records, messages, timers, and evidence across approved systems.
-    guidance: implementation/automation-platform.md
-    prerequisites:
-      - id: approved-platform
-        statement: The organization operates an approved automation platform with accountable ownership and supported connections.
-        verification:
-          method: user-confirmation
-          evidence: optional
-    blockers:
-      - id: prohibited-data-flow
-        statement: Policy prohibits the platform from processing required customer or contract data.
-        verification:
-          method: document-review
-          evidence: required
-    tradeoffs:
-      - Reuses an integration layer while inheriting its reliability, observability, and change-management limits.
+    type: implementation-profile
+    description: Use an automation platform to coordinate records, messages, timers, and evidence across
+      approved systems.
+    path: context-modules/profiles/automation-platform/PROFILE.md
+    applies_to:
+      stages:
+        - implementation
   - id: dedicated-coordination-service
-    name: Dedicated coordination service
-    description: Build and operate a dedicated service when the configured workflow cannot be realized faithfully in existing tools.
-    guidance: implementation/dedicated-coordination-service.md
-    prerequisites:
-      - id: operational-owner
-        statement: A team accepts responsibility for credentials, monitoring, failures, change management, and maintenance.
-        verification:
-          method: user-confirmation
-          evidence: required
-    blockers:
-      - id: no-service-owner
-        statement: No accountable team will operate the service and its external-system access.
-        verification:
-          method: user-confirmation
-          evidence: required
-    tradeoffs:
-      - Provides the most control while creating a separately operated system.
-
-components:
-  acceptance: acceptance/
-
+    type: implementation-profile
+    description: Build and operate a dedicated service when the configured workflow cannot be realized
+      faithfully in existing tools.
+    path: context-modules/profiles/dedicated-coordination-service/PROFILE.md
+    applies_to:
+      stages:
+        - implementation
 extensions:
   org.seedspec.examples.catalog:
     audience: revenue-and-delivery-teams

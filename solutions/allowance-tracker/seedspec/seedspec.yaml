@@ -1,71 +1,356 @@
-protocol_version: "0.3"
 id: org.seedspec.examples.allowance-tracker
 name: Allowance Tracker
-version: "0.3.0"
 kind: application
-description: Help a household assign chores, approve completed work, and maintain a trustworthy allowance balance.
-
+version: 0.4.2
+target_protocol: "0.4"
+description: Help a household assign chores, approve completed work, and maintain a trustworthy
+  allowance balance.
 metadata:
   license: Apache-2.0
-
-definition:
-  module: primary-intent
-
-context:
-  modules:
-    - id: primary-intent
-      format: org.seedspec.intent.markdown
-      description: The package author's primary intent.
-      entrypoint: app.md
-      source:
-        kind: package
-        path: definition/app.md
-
 configuration:
-  schema: configuration/schema.json
-  example: configuration/example.yaml
-  guide: configuration/guide.md
-
-provides:
-  capabilities:
+  sections:
+    - id: general
+      name: General
+      variables:
+        - id: household-mode
+          name: Household Mode
+          type: string
+          description: Configure household mode.
+          required: true
+          example: multiple-guardians
+          options:
+            - single-guardian
+            - multiple-guardians
+        - id: child-access
+          name: Child Access
+          type: string
+          description: Configure child access.
+          required: true
+          example: child-sign-in
+          options:
+            - parent-managed
+            - child-sign-in
+        - id: approval-required
+          name: Approval Required
+          type: boolean
+          description: Configure approval required.
+          required: true
+          example: true
+        - id: overdue-policy
+          name: Overdue Policy
+          type: string
+          description: Configure overdue policy.
+          required: true
+          example: remain-available
+          options:
+            - remain-available
+            - expire
+        - id: balance-visibility
+          name: Balance Visibility
+          type: string
+          description: Configure balance visibility.
+          required: true
+          example: child-own-balance
+          options:
+            - guardians-only
+            - child-own-balance
+        - id: transaction-corrections
+          name: Transaction Corrections
+          type: string
+          description: Configure transaction corrections.
+          required: true
+          example: append-only-adjustments
+          default: append-only-adjustments
+          options:
+            - append-only-adjustments
+    - id: currency
+      name: Currency
+      variables:
+        - id: currency.code
+          name: Code
+          type: string
+          description: Configure currency code.
+          required: true
+          example: USD
+        - id: currency.display-name
+          name: Display Name
+          type: string
+          description: Configure currency display name.
+          required: true
+          example: dollars
+        - id: currency.decimal-places
+          name: Decimal Places
+          type: integer
+          description: Configure currency decimal places.
+          required: true
+          example: 2
+    - id: recurring-allowance
+      name: Recurring Allowance
+      variables:
+        - id: recurring-allowance.enabled
+          name: Enabled
+          type: boolean
+          description: Configure recurring allowance enabled.
+          required: true
+          example: true
+        - id: recurring-allowance.cadence
+          name: Cadence
+          type: string
+          description: Configure recurring allowance cadence.
+          required: true
+          example: weekly
+          options:
+            - weekly
+            - biweekly
+            - monthly
+        - id: recurring-allowance.weekday
+          name: Weekday
+          type: string
+          description: Configure recurring allowance weekday.
+          required: true
+          example: friday
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+    - id: chore-rewards
+      name: Chore Rewards
+      variables:
+        - id: chore-rewards.allow-zero-value
+          name: Allow Zero Value
+          type: boolean
+          description: Configure chore rewards allow zero value.
+          required: true
+          example: true
+        - id: chore-rewards.allow-negative-adjustments
+          name: Allow Negative Adjustments
+          type: boolean
+          description: Configure chore rewards allow negative adjustments.
+          required: true
+          example: true
+        - id: chore-rewards.allow-negative-balances
+          name: Allow Negative Balances
+          type: boolean
+          description: Configure chore rewards allow negative balances.
+          required: true
+          example: false
+success:
+  sections:
+    - id: household-and-access
+      name: Household and access
+      criteria:
+        - id: acceptance-01
+          description: A guardian can create a household and add a child.
+        - id: acceptance-02
+          description: A child cannot manage household settings, participants, chores, approvals, or
+            adjustments.
+        - id: acceptance-03
+          description: An actor cannot access another household's records.
+        - id: acceptance-04
+          description: In `child-sign-in` mode, a child can see and submit only their own assignments.
+        - id: acceptance-05
+          description: In `parent-managed` mode, no child sign-in is required to complete the core workflow.
+    - id: chores-and-assignments
+      name: Chores and assignments
+      criteria:
+        - id: acceptance-06
+          description: A guardian can create a chore and make a one-time assignment to one child.
+        - id: acceptance-07
+          description: A recurring assignment creates distinct, non-duplicated occurrences.
+        - id: acceptance-08
+          description: Assigning the same chore to two children creates independent assignments.
+        - id: acceptance-09
+          description: Editing a chore does not rewrite an already submitted or historical assignment.
+        - id: acceptance-10
+          description: An archived chore cannot create new assignments and remains recognizable in history.
+    - id: approval-and-accounting
+      name: Approval and accounting
+      criteria:
+        - id: acceptance-11
+          description: With approval required, submission creates no earning until a guardian approves it.
+        - id: acceptance-12
+          description: Approval creates exactly one earning transaction for the approved amount.
+        - id: acceptance-13
+          description: Retrying approval or concurrent approval cannot create a second earning.
+        - id: acceptance-14
+          description: Rejection requires feedback and permits a later resubmission.
+        - id: acceptance-15
+          description: With approval disabled, submission and earning creation succeed or fail together.
+        - id: acceptance-16
+          description: A child's displayed balance equals the sum of that child's transactions.
+        - id: acceptance-17
+          description: A guardian correction creates a new attributed adjustment rather than editing history.
+        - id: acceptance-18
+          description: An adjustment that would make the balance negative fails when negative balances are
+            disabled.
+    - id: configuration-and-failures
+      name: Configuration and failures
+      criteria:
+        - id: acceptance-19
+          description: A zero-value reward follows `allow_zero_value`.
+        - id: acceptance-20
+          description: An overdue assignment follows the selected overdue policy.
+        - id: acceptance-21
+          description: Disabling child balance visibility prevents children—but not guardians—from viewing it.
+        - id: acceptance-22
+          description: If transaction creation fails during approval, the assignment is not approved.
+        - id: acceptance-23
+          description: Historical transaction amounts and units do not change when prospective configuration
+            changes.
+capabilities:
+  items:
     - id: org.seedspec.core.households
-      version: "1.0.0"
-      contract: capabilities/households.md
+      name: Households
+      description: A provider supplies a stable household boundary that contains participating actors and
+        product records. An actor or record cannot belong to the household merely by knowing its
+        identifier; access is authorized by active membership and role.
     - id: org.seedspec.core.actors
-      version: "1.0.0"
-      contract: capabilities/actors.md
+      name: Actors
+      description: A provider supplies stable actor identities, active or archived participation state,
+        and an authority model capable of deciding whether an actor may perform a product action.
     - id: org.seedspec.core.chores
-      version: "1.1.0"
-      contract: capabilities/chores.md
+      name: Chores
+      description: A provider supplies reusable descriptions of work. “Chore” is the capability's lineage
+        name; applications may use different local or user-facing terminology.
     - id: org.seedspec.core.assignments
-      version: "1.0.0"
-      contract: capabilities/assignments.md
+      name: Assignments
+      description: A provider supplies distinct occurrences of assigned work associated with one actor, an
+        optional due date, and an explicit lifecycle. Recurring generation and retried creation are
+        idempotent.
     - id: org.seedspec.core.approvals
-      version: "1.0.0"
-      contract: capabilities/approvals.md
+      name: Approvals
+      description: A provider supplies an authority decision over submitted work, including approval or
+        rejection, acting actor, decision time, and required feedback for rejection.
     - id: org.seedspec.core.balances
-      version: "1.0.0"
-      contract: capabilities/balances.md
+      name: Balances
+      description: A provider supplies an authoritative balance for an owning actor in one declared unit
+        and precision, plus an available amount when some units are reserved.
     - id: org.seedspec.core.transactions
-      version: "1.0.0"
-      contract: capabilities/transactions.md
-
-components:
-  acceptance: acceptance/
-  reference: reference/
-
-artifacts:
+      name: Transactions
+      description: A provider supplies immutable, attributed changes to a balance with stable identity,
+        signed amount, unit, reason, effective time, acting actor or system, and optional related
+        product record.
+context_modules:
+  - id: acceptance-evaluation
+    type: evaluation
+    description: Detailed acceptance guidance for Allowance Tracker.
+    path: context-modules/acceptance/EVAL.md
+    applies_to:
+      stages:
+        - verification
+      success_criteria:
+        - acceptance-01
+        - acceptance-02
+        - acceptance-03
+        - acceptance-04
+        - acceptance-05
+        - acceptance-06
+        - acceptance-07
+        - acceptance-08
+        - acceptance-09
+        - acceptance-10
+        - acceptance-11
+        - acceptance-12
+        - acceptance-13
+        - acceptance-14
+        - acceptance-15
+        - acceptance-16
+        - acceptance-17
+        - acceptance-18
+        - acceptance-19
+        - acceptance-20
+        - acceptance-21
+        - acceptance-22
+        - acceptance-23
+  - id: capability-households
+    type: behavior
+    description: Detailed behavioral contract for org.seedspec.core.households.
+    path: context-modules/capability-households/BEHAVIOR.md
+    applies_to:
+      stages:
+        - implementation
+        - verification
+      capabilities:
+        - org.seedspec.core.households
+  - id: capability-actors
+    type: behavior
+    description: Detailed behavioral contract for org.seedspec.core.actors.
+    path: context-modules/capability-actors/BEHAVIOR.md
+    applies_to:
+      stages:
+        - implementation
+        - verification
+      capabilities:
+        - org.seedspec.core.actors
+  - id: capability-chores
+    type: behavior
+    description: Detailed behavioral contract for org.seedspec.core.chores.
+    path: context-modules/capability-chores/BEHAVIOR.md
+    applies_to:
+      stages:
+        - implementation
+        - verification
+      capabilities:
+        - org.seedspec.core.chores
+  - id: capability-assignments
+    type: behavior
+    description: Detailed behavioral contract for org.seedspec.core.assignments.
+    path: context-modules/capability-assignments/BEHAVIOR.md
+    applies_to:
+      stages:
+        - implementation
+        - verification
+      capabilities:
+        - org.seedspec.core.assignments
+  - id: capability-approvals
+    type: behavior
+    description: Detailed behavioral contract for org.seedspec.core.approvals.
+    path: context-modules/capability-approvals/BEHAVIOR.md
+    applies_to:
+      stages:
+        - implementation
+        - verification
+      capabilities:
+        - org.seedspec.core.approvals
+  - id: capability-balances
+    type: behavior
+    description: Detailed behavioral contract for org.seedspec.core.balances.
+    path: context-modules/capability-balances/BEHAVIOR.md
+    applies_to:
+      stages:
+        - implementation
+        - verification
+      capabilities:
+        - org.seedspec.core.balances
+  - id: capability-transactions
+    type: behavior
+    description: Detailed behavioral contract for org.seedspec.core.transactions.
+    path: context-modules/capability-transactions/BEHAVIOR.md
+    applies_to:
+      stages:
+        - implementation
+        - verification
+      capabilities:
+        - org.seedspec.core.transactions
+  - id: configuration-guidance
+    type: reference
+    description: Guidance for configuring Allowance Tracker.
+    path: context-modules/configuration/REFERENCE.md
+    applies_to:
+      stages:
+        - authoring
+        - implementation
   - id: product-spec
-    type: org.seedspec.artifact.product-spec
-    path: intent/allowance-tracker.product-spec.md
-    label: Allowance Tracker ProductSpec
+    type: intent
     description: An optional, more rigorous expression of the application's product intent.
-    media_type: text/markdown
-    format_version: "0.1"
-    conforms_to: https://github.com/gokulrajaram/ProductSpec/blob/d286a8e9a7a83e0be15a0d9c360c549590134440/SPEC.md
-    concerns:
-      - org.seedspec.concern.intent
-
+    path: context-modules/product-spec/DOCUMENT.md
+    format:
+      id: productspec
+      url: https://github.com/gokulrajaram/ProductSpec/blob/d286a8e9a7a83e0be15a0d9c360c549590134440/SPEC.md
 extensions:
   org.seedspec.examples.catalog:
     audience: families

@@ -18,5 +18,5 @@ resource.
 
 ```bash
 npx @seedspec/cli validate solutions/college-football-dashboard-andromeda/seedspec
-npx @seedspec/cli begin solutions/college-football-dashboard-andromeda/seedspec
+npx @seedspec/cli inspect solutions/college-football-dashboard-andromeda/seedspec --json
 ```
