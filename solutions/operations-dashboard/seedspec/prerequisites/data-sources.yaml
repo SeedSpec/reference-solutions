@@ -1,0 +1,23 @@
+items:
+  - id: primary-datastore
+    name: Operational record store
+    domain: database
+    access: read-write
+    required: true
+    description: Query scoped operational records, persist status/owner updates, and append immutable activity entries.
+    capabilities: [triage-queue, execute-actions-and-exports]
+  - id: identity-provider
+    name: Role and scope provider
+    domain: identity
+    access: read
+    required: true
+    description: Resolve authenticated actor identity, role (viewer, operator, administrator), and record-level access scopes.
+    capabilities: [monitor-operations, triage-queue, execute-actions-and-exports]
+  - id: metrics-warehouse
+    name: Analytical metrics store
+    domain: analytics
+    access: read
+    required: false
+    description: Supply pre-aggregated KPI rollups and freshness timestamps for large workspaces.
+    when_missing: Compute overview metrics directly from the primary operational datastore with live freshness timestamps.
+    capabilities: [monitor-operations]

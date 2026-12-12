@@ -1,0 +1,15 @@
+items:
+  - id: media-renderer
+    name: Media rendering engine
+    domain: ffmpeg
+    access: execute
+    required: true
+    description: Execute deterministic video compositing, scaling, loudness normalization, caption burn-in, and frame inspection.
+    capabilities: [composite-and-master]
+  - id: asset-storage
+    name: Content-addressed asset store
+    domain: object-storage
+    access: read-write
+    required: true
+    description: Persist content-addressed stage artifacts, captions, provenance manifests, and final video masters.
+    capabilities: [plan-storyboard, synthesize-and-collect-stems, composite-and-master]

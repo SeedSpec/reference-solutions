@@ -1,0 +1,11 @@
+criteria:
+  - id: consistent-access-boundaries
+    description: Overview totals, queues, search results, detail pages, and exports enforce the identical actor scope and never leak restricted records or fields.
+  - id: metric-freshness-honesty
+    description: Metrics past freshness_sla_minutes render as stale, failed refreshes never turn into numeric zero, and empty, stale, unavailable, and restricted states stay distinct.
+  - id: stable-queue-and-views
+    description: Composable filters preserve stable totals across pagination, detail navigation preserves queue state, and saved-view edits do not alter prior export metadata.
+  - id: safe-attributed-actions
+    description: Mutations preview eligibility, enforce execution-time auth, record immutable attribution, stay idempotent on retry, and report partial bulk results explicitly.
+  - id: scoped-auditable-exports
+    description: Exports omit restricted fields and attach creator, timestamp, filter criteria, columns, and row count metadata.

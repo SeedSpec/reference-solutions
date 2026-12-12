@@ -1,0 +1,69 @@
+variables:
+  - id: workspace
+    name: Workspace identity and SLA
+    type: object
+    description: Team vocabulary for records and the freshness threshold after which metrics display as stale.
+    required: true
+    schema:
+      type: object
+      required: [name, record_singular, record_plural, freshness_sla_minutes]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        record_singular:
+          type: string
+          minLength: 1
+        record_plural:
+          type: string
+          minLength: 1
+        freshness_sla_minutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+      additionalProperties: false
+  - id: metrics
+    name: Overview KPI definitions
+    type: array
+    description: Configured top-level metrics with explicit formats, optional population labels, and drill-down filter queries.
+    required: true
+    items:
+      type: object
+      schema:
+        type: object
+        required: [id, label, format]
+        properties:
+          id:
+            type: string
+            pattern: "^[a-z0-9-]+$"
+          label:
+            type: string
+            minLength: 1
+          format:
+            enum: [count, percentage, currency, duration]
+          population_label:
+            type: string
+            minLength: 1
+          drilldown_filter:
+            type: string
+        additionalProperties: false
+  - id: lifecycle-statuses
+    name: Record lifecycle statuses
+    type: array
+    description: Valid operational statuses for records, including which states are terminal.
+    required: true
+    items:
+      type: object
+      schema:
+        type: object
+        required: [id, label, terminal]
+        properties:
+          id:
+            type: string
+            pattern: "^[a-z0-9-]+$"
+          label:
+            type: string
+            minLength: 1
+          terminal:
+            type: boolean
+        additionalProperties: false

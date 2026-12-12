@@ -1,0 +1,33 @@
+items:
+  - id: voiceover-provider
+    name: Text-to-speech voiceover engine
+    domain: tts
+    access: execute
+    required: false
+    description: Synthesize natural narration audio stems from approved storyboard voiceover lines.
+    when_missing: Use caller-supplied narration stems or emit a timed silent narration track marked external_input_required.
+    capabilities: [synthesize-and-collect-stems]
+  - id: generative-broll
+    name: Generative visual media provider
+    domain: media-generation
+    access: execute
+    required: false
+    description: Generate custom B-roll clips or keyframe artwork for scenes marked generative.
+    when_missing: Fall back to licensed stock footage, screen captures, or branded typography motion cards.
+    capabilities: [synthesize-and-collect-stems]
+  - id: transcription-engine
+    name: Speech-to-text aligner
+    domain: speech-to-text
+    access: execute
+    required: false
+    description: Produce word-level forced alignment timestamps from the mastered narration track.
+    when_missing: Derive timed caption cues from approved storyboard pacing markers and label caption provenance as script-estimated.
+    capabilities: [composite-and-master]
+  - id: publish-target
+    name: Video publishing destination
+    domain: video-hosting
+    access: write
+    required: false
+    description: Upload approved final masters, sidecar captions, and chapter metadata to a hosting platform.
+    when_missing: Complete run cleanly after persisting verified masters and provenance manifests to asset-storage.
+    capabilities: [composite-and-master]

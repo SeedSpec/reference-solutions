@@ -1,0 +1,17 @@
+project_version: "0.5"
+package:
+  path: ../seedspec
+  digest: sha256:bbbd1af5f8bc1ba12cb647408f1563df06f3bb7f64d8376d24dd4b5cb0202416
+configuration:
+  metric:
+    object: deal
+    property_name: qualified_pipeline_value
+    label: Qualified Pipeline Value
+    aggregation: average
+  schedule:
+    timezone: America/Chicago
+    delivery_time: "08:00"
+  delivery-channel: "#sales-daily"
+  empty-day-behavior: send-no-data
+profile: scheduled-worker
+optional_packages: []
