@@ -1,0 +1,13 @@
+{
+  "name": "@seedspec/reference-video-production-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reference realization for the Automated Video Production Pipeline SeedSpec solution",
+  "scripts": {
+    "test": "node --test ./test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,22 +1,14 @@
-# SeedSpec reference solutions
+# SeedSpec Reference Solutions
 
-Keep each reference solution under `solutions/<name>/`. Its distributable
-package belongs in `seedspec/`, non-distributable audit state in `authoring/`,
-and implemented output in `realization/` when one exists. A realization may be
-an application, configured external system, automation, operational artifact,
-evaluation harness, or a combination of those forms.
+Keep each reference solution under `solutions/<name>/`:
 
-Never copy `authoring/` or `realization/` into `seedspec/` or bundle them with
-the distributable package. Keep cross-solution resolution choices under
-`project-inputs/`.
+- Single-file solutions place their distributable package at `solutions/<name>/SPEC.md`.
+- Multi-file solutions place their distributable package under `solutions/<name>/seedspec/` (entry point `SPEC.md`).
+- When a solution includes a runnable implementation, place it in `solutions/<name>/realization/` (with portable adopter state in `realization/.seedspec/project.yaml` using a relative `package.path: ../seedspec`).
+- When a solution includes an independent verification harness for `seedspec check --evaluate`, place it in `solutions/<name>/evaluator/evaluate.mjs`.
 
-Human-facing instructions should use the friendly current-release form
-`npx @seedspec/cli ...` without `--yes` or an exact version. Reproducible tests,
-automation, and recorded evidence must invoke the exact npm CLI package with
-`npx --yes @seedspec/cli@<version>`; do not rely on a sibling protocol checkout
-or globally installed `seedspec`.
+Never copy `realization/`, `evaluator/`, or `.seedspec/project.yaml` into a distributable `seedspec/` directory. Keep package versions independent of the protocol version; do not rewrite package versions merely to match a protocol release.
 
-Run `npm run check` from the repository root before committing changes.
-Reference solutions consume the protocol but do not define it. Protocol
-schemas, runtime behavior, CLI behavior, and conformance fixtures belong in
-`SeedSpec/seedspec`.
+Human-facing README instructions should use the friendly current-release form `npx @seedspec/cli ...` without `--yes` or an exact version. Automated validation (`scripts/validate-seeds.mjs`) pins the exact CLI release declared in `release.json` (or `SEEDSPEC_CLI_BIN` in CI).
+
+Run `npm run check` from the repository root before committing changes. Reference solutions consume the protocol and must remain host- and runtime-agnostic; protocol schemas, runtime behavior, CLI behavior, and conformance fixtures belong in `SeedSpec/seedspec`.

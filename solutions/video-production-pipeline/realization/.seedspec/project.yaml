@@ -1,0 +1,37 @@
+project_version: "0.5"
+package:
+  path: ../seedspec
+  digest: sha256:66d1c19526e253da3005b104744958618d2d9004518ee2e9965454d4da1e0010
+configuration:
+  brand-kit:
+    name: Northstar Studio
+    primary_color: "#111827"
+    accent_color: "#2563EB"
+    font_family: Inter
+    logo_corner: top-right
+    safe_margin_percent: 10
+  deliverables:
+    - id: widescreen-master
+      aspect_ratio: "16:9"
+      width: 1920
+      height: 1080
+      fps: 30
+      target_lufs: -14
+      captions: sidecar-srt
+    - id: vertical-social
+      aspect_ratio: "9:16"
+      width: 1080
+      height: 1920
+      fps: 30
+      target_lufs: -14
+      captions: both
+  review-gates:
+    require_storyboard_approval: true
+    require_rough_cut_approval: false
+    require_final_master_approval: true
+  budget-limits:
+    max_run_usd: 25
+    max_retries_per_shot: 2
+profile: local-ffmpeg-studio
+optional_packages:
+  - org.seedspec.examples.brand-qa-auditor

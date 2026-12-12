@@ -1,114 +1,82 @@
-# SeedSpec reference solutions
+# SeedSpec Reference Solutions
 
-Independently versioned SeedSpec packages and realized solutions that exercise
-the SeedSpec Protocol as downstream consumers. They live outside the protocol
-repository so package evolution, implementation work, and evaluation evidence
-do not share the protocol's release history.
+Independently versioned reference packages, runnable realizations, and trusted evaluators exercising **SeedSpec Protocol 0.5** across single-file specs, remixes, multi-profile workflows, composed applications, multi-section directory packages, and multi-stage media pipelines.
 
-The protocol, schemas, runtime, CLI, and conformance suite are maintained in [SeedSpec/seedspec](https://github.com/SeedSpec/seedspec).
+The protocol specification, schemas, runtime, CLI, and conformance suite live in [SeedSpec/seedspec](https://github.com/SeedSpec/seedspec). Pre-0.5 legacy examples remain preserved under git tag `archive/pre-0.5`.
 
-## One directory per reference solution
+## Reference Lineup
 
-Each reference solution is grouped vertically. This makes the relationship
-between a portable package, its authoring evidence, and any implemented output
-explicit without putting non-package material inside the distributable
-SeedSpec.
+Every package below targets Protocol `0.5`, passes `seedspec check --strict` with zero unanchored or unenforceable criteria, and demonstrates a distinct pattern without repeating prior solutions:
+
+| Solution | Format & Kind | What It Demonstrates | Runnable & Evaluated |
+| --- | --- | --- | --- |
+| [`release-notes`](solutions/release-notes/) | Single-file `SPEC.md` (`automation`) | Minimal zero-boilerplate package, inline `evaluation` module, stdin (`-`) parity | Spec only |
+| [`release-notes-executive`](solutions/release-notes-executive/) | Single-file `SPEC.md` (`automation`) | Exact-digest remix provenance via `metadata.derived_from` pinning `release-notes@1.0.0` | Spec only |
+| [`daily-metric-briefing`](solutions/daily-metric-briefing/) | Directory `seedspec/` (`workflow`) | Multi-profile hosting (`scheduled-worker`, `workflow-engine`), `POLICY.md`, DST/idempotency invariants, `project.yaml` | Yes (7/7 trusted checks) |
+| [`allowance-tracker`](solutions/allowance-tracker/) | Directory `seedspec/` (`application`) | Optional `bundled_packages` (`chore-streaks`) pinned by SHA-256 digest, structured JSON Schema config, HTTP server + tests | Yes (5/5 trusted checks) |
+| [`operations-dashboard`](solutions/operations-dashboard/) | Directory `seedspec/` (`application`) | External YAML sections (`configuration`, `prerequisites`, `success`, `tasks`) + clean `seedspec flatten --inline` round-trip | Spec only |
+| [`video-production-pipeline`](solutions/video-production-pipeline/) | Directory `seedspec/` (`solution`) | Flagship multi-stage pipeline bundling required `caption-engine` + optional `brand-qa-auditor`, all 4 `context_modules` types (`PROFILE.md`, `POLICY.md`, `SKILL.md`, `EVAL.md`), resumable stage cache, fail-closed budget guard, review gates, provenance ledger | Yes (6/6 trusted checks) |
+
+## Directory Structure
 
 ```text
 solutions/
-├── seedspec-authoring-system/
-│   ├── seedspec/       shared authoring engine, CLI, and web-workbench package
-│   └── authoring/      current dogfooding and review state
-├── family-hub/
-│   └── seedspec/       configurable household application package
-├── operations-dashboard-starter/
-│   └── seedspec/       reusable internal application package
-├── college-football-dashboard-plain/
-│   └── seedspec/       dashboard intent without bundled UI source
-├── college-football-dashboard-andromeda/
-│   └── seedspec/       same intent with Andromeda source and guidance
-├── college-football-dashboard-linked/
-│   └── seedspec/       same intent with only an external Andromeda reference
-├── customer-onboarding-orchestrator/
-│   └── seedspec/       profiled cross-system workflow package
+├── release-notes/
+│   ├── SPEC.md                 single-file package
+│   └── README.md
+├── release-notes-executive/
+│   ├── SPEC.md                 derived remix pinning release-notes digest
+│   └── README.md
+├── daily-metric-briefing/
+│   ├── seedspec/               distributable workflow package
+│   ├── realization/            runnable Node.js service + .seedspec/project.yaml
+│   ├── evaluator/              external seedspec check --evaluate harness
+│   └── README.md
 ├── allowance-tracker/
-│   ├── seedspec/       distributable application package
-│   ├── authoring/      non-distributable audit state
-│   └── realization/    runnable Node.js output
-├── chore-streaks/
-│   ├── seedspec/       distributable feature package
-│   └── authoring/
-├── hubspot-daily-metric/
-│   ├── seedspec/       distributable workflow package
-│   └── authoring/
-└── savings-goals/
-    ├── seedspec/       distributable feature package
-    └── authoring/
-
+│   ├── seedspec/               application package bundling optional chore-streaks
+│   ├── realization/            runnable Node.js app + .seedspec/project.yaml
+│   ├── evaluator/              external seedspec check --evaluate harness
+│   └── README.md
+├── operations-dashboard/
+│   ├── seedspec/               multi-section directory package (flattenable)
+│   └── README.md
+└── video-production-pipeline/
+    ├── seedspec/               solution bundling caption-engine + optional brand-qa-auditor
+    ├── realization/            runnable Node.js pipeline orchestrator + .seedspec/project.yaml
+    ├── evaluator/              external seedspec check --evaluate harness
+    └── README.md
 ```
 
-Packages declare the protocol version they consume. This repository may update
-them for a newer protocol in its own commits and releases; their source does not
-serve as protocol conformance data. The protocol repository keeps small,
-artificial fixtures for self-contained schema, runtime, and conformance tests.
+Distributable packages (`SPEC.md` or `seedspec/`) never include `realization/`, `evaluator/`, or `.seedspec/project.yaml` state. Package versions (`1.0.0`, `2.0.0`) evolve independently from the protocol version (`0.5`).
 
-Each existing `authoring/` directory preserves records produced by its original
-tool version. Those records are historical and are not rewritten for new
-package bytes. Each `realization/` is an output created from an earlier selected
-package version. Neither is part of the sibling `seedspec/` package or digest.
+## Quick Start
 
-The per-solution READMEs contain the relevant commands and clearly state when a
-solution does not yet have a committed realization. Earlier project-resolution
-inputs were removed because Protocol 0.4 does not define that operation.
-
-## Use the npm CLI
-
-People can use the current CLI without installing it:
+Use the CLI directly from npm without installing globally:
 
 ```bash
-npx @seedspec/cli --help
+# Strict structural & coverage check on a single-file package
+npx @seedspec/cli check --strict solutions/release-notes/SPEC.md
+
+# Flatten a multi-section directory package into a single portable SPEC.md
+npx @seedspec/cli flatten solutions/operations-dashboard/seedspec --inline
+
+# Run trusted external evaluation against the video production pipeline realization
+npx @seedspec/cli check solutions/video-production-pipeline/seedspec \
+  --evaluate solutions/video-production-pipeline/evaluator/evaluate.mjs \
+  --workspace solutions/video-production-pipeline/realization
 ```
 
-Human-facing commands use the current release. Repository validation pins the
-exact release declared in `release.json`.
+## Development & Full Verification
 
-## Development
-
-Install and test every runnable realization from the repository root:
+Install workspace dependencies and run the full check suite (naming guard, all realization unit tests, strict checks on every package and bundled child, digest/remix/project-state parity, flatten round-trip, trusted evaluators, and a negative evaluator check):
 
 ```bash
 npm install
 npm run check
 ```
 
-Run the Allowance Tracker:
+Start the Allowance Tracker web app locally:
 
 ```bash
 npm run start:allowance-tracker
-```
-
-Validate every independently versioned package directly from npm:
-
-```bash
-npx @seedspec/cli validate solutions/allowance-tracker/seedspec
-npx @seedspec/cli validate solutions/savings-goals/seedspec
-npx @seedspec/cli validate solutions/chore-streaks/seedspec
-npx @seedspec/cli validate solutions/hubspot-daily-metric/seedspec
-npx @seedspec/cli validate solutions/family-hub/seedspec
-npx @seedspec/cli validate solutions/operations-dashboard-starter/seedspec
-npx @seedspec/cli validate solutions/college-football-dashboard-plain/seedspec
-npx @seedspec/cli validate solutions/college-football-dashboard-andromeda/seedspec
-npx @seedspec/cli validate solutions/college-football-dashboard-linked/seedspec
-npx @seedspec/cli validate solutions/customer-onboarding-orchestrator/seedspec
-npx @seedspec/cli validate solutions/seedspec-authoring-system/seedspec
-```
-
-See [the college-football dashboard comparison](docs/college-football-dashboard-comparison.md)
-for the controlled prompting experiment and the Context7 packaging example.
-
-Protocol 0.4 exposes structural inspection rather than the earlier project
-resolution workflow. Inspect any package with:
-
-```bash
-npx @seedspec/cli inspect solutions/allowance-tracker/seedspec --json
 ```

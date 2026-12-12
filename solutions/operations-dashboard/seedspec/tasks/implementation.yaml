@@ -1,0 +1,13 @@
+items:
+  - id: enforce-scope-middleware
+    instruction: Build one shared authorization/scope predicate applied identically to KPI queries, queue searches, record detail reads, mutations, and exports.
+    capabilities: [monitor-operations, triage-queue, execute-actions-and-exports]
+    success_criteria: [consistent-access-boundaries]
+  - id: implement-overview-and-queue
+    instruction: Implement KPI freshness tracking with explicit stale/unavailable states, composable queue filters with stable pagination, and private/team saved views.
+    capabilities: [monitor-operations, triage-queue]
+    success_criteria: [metric-freshness-honesty, stable-queue-and-views]
+  - id: implement-actions-and-exports
+    instruction: Implement previewed idempotent single/bulk actions with explicit partial-failure reporting, immutable activity logs, and audited exports.
+    capabilities: [execute-actions-and-exports]
+    success_criteria: [safe-attributed-actions, scoped-auditable-exports]

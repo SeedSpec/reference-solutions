@@ -1,0 +1,7 @@
+# Operations Dashboard Evaluation
+
+1. **`consistent-access-boundaries`**: Seed 10 records (4 restricted to Region A, 6 in Region B) plus a restricted `internal_cost` column. Query as a Region B viewer; assert overview count equals `6`, search for a Region A keyword returns `0` results, direct detail lookup for a Region A ID returns forbidden/not-found, and `internal_cost` is absent everywhere.
+2. **`metric-freshness-honesty`**: Advance clock past `freshness_sla_minutes`; assert freshness transitions to `stale`. Simulate metrics-warehouse timeout; assert status becomes `unavailable` and never displays `0`.
+3. **`stable-queue-and-views`**: Apply two filters and paginate through 3 pages; assert total count stays invariant and no record ID repeats across pages. Edit a saved team view; assert an earlier export's recorded filter snapshot remains unchanged.
+4. **`safe-attributed-actions`**: Trigger a bulk status transition on 3 records where 1 is already terminal/ineligible. Assert preview flags 2 eligible and 1 ineligible; execute with an idempotency key twice; assert exactly 2 activity entries exist and the response explicitly reports partial completion with the ineligible ID and reason.
+5. **`scoped-auditable-exports`**: Export an active filtered view as an operator without access to restricted columns. Assert restricted columns are absent and export metadata records creator, timestamp, filter spec, column list, and exact row count.
