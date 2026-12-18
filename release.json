@@ -1,9 +1,9 @@
 {
-  "release_version": "0.5.0",
-  "protocol_family": "0.5",
-  "core_commit": "3442f48a2202f9fc79c270dde09464ffed33fc19",
+  "release_version": "0.6.0",
+  "protocol_family": "0.6",
+  "core_commit": "72f713750575dfef24bf49966aaae3b97933c942",
   "core_dirty": false,
-  "cli": "@seedspec/cli@0.5.0",
+  "cli": "@seedspec/cli@0.6.0",
   "package_globs": [
     "solutions/*/SPEC.md",
     "solutions/*/seedspec"

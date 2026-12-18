@@ -3,7 +3,7 @@ id: org.seedspec.examples.operations-dashboard
 name: Operations Dashboard Starter
 kind: application
 version: "1.0.0"
-target_protocol: "0.5"
+target_protocol: "0.6"
 description: Configurable internal operations workbench with KPI freshness states, scoped record queues, attributed bulk actions, saved views, and auditable exports.
 metadata:
   license: Apache-2.0

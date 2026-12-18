@@ -1,6 +1,6 @@
 # Automated Video Production Pipeline
 
-Flagship multi-package SeedSpec `0.5` solution (`org.seedspec.examples.video-production-pipeline@1.0.0`) turning a creative brief and script into multi-aspect-ratio, loudness-normalized, captioned, rights-tracked video deliverables.
+Flagship multi-package SeedSpec `0.6` solution (`org.seedspec.examples.video-production-pipeline@1.0.0`) turning a creative brief and script into multi-aspect-ratio, loudness-normalized, captioned, rights-tracked video deliverables.
 
 ## What This Reference Demonstrates
 
