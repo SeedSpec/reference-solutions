@@ -1,7 +1,7 @@
-project_version: "0.5"
+project_version: "0.6"
 package:
   path: ../seedspec
-  digest: sha256:d28d478da42245be806c0901b5e5bb151dbc020b3501ba961180e6507aafa1f9
+  digest: sha256:0498e60654191b7aa0d6e7e5ee2eb851f634d53a0a121639a5a5475cf69d0518
 configuration:
   currency:
     code: USD

@@ -3,7 +3,7 @@ id: org.seedspec.examples.daily-metric-briefing
 name: Daily Metric Briefing
 kind: workflow
 version: "1.0.0"
-target_protocol: "0.5"
+target_protocol: "0.6"
 description: Provisions a CRM metric property and delivers the previous local calendar day's average once per reporting period to an authorized team channel.
 metadata:
   license: Apache-2.0

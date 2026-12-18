@@ -3,7 +3,7 @@ id: org.seedspec.examples.video-production-pipeline
 name: Automated Video Production Pipeline
 kind: solution
 version: "1.0.0"
-target_protocol: "0.5"
+target_protocol: "0.6"
 description: Multi-stage video production system turning a creative brief and script into multi-aspect-ratio, loudness-normalized, captioned, rights-tracked video deliverables with resumable stage caching, budget hard stops, and human review gates.
 metadata:
   license: Apache-2.0
@@ -283,11 +283,11 @@ context_modules:
 bundled_packages:
   - id: org.seedspec.examples.caption-engine
     version: "1.0.0"
-    digest: sha256:e6d7eeb844973059a9edaf1e1f319842dea0b5ee5eba77584cb293968f6be24d
+    digest: sha256:d3e79690514e1443b19547fea66d3fe4915e2455334778e24d4beb55a8b80b12
     path: bundled-packages/caption-engine/SPEC.md
   - id: org.seedspec.examples.brand-qa-auditor
     version: "1.0.0"
-    digest: sha256:48b4c69b07eab3a7fa9122bd5c06b34692a203f2e0426eb09fc7b0b1650629ad
+    digest: sha256:709fbddad54cfe88d296c6092a09d270d6fe2b7b5de6cfec68f3117c2a1e4cd5
     path: bundled-packages/brand-qa-auditor/SPEC.md
     optional: true
 ---

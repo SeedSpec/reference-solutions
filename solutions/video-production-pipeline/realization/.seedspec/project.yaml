@@ -1,7 +1,7 @@
-project_version: "0.5"
+project_version: "0.6"
 package:
   path: ../seedspec
-  digest: sha256:66d1c19526e253da3005b104744958618d2d9004518ee2e9965454d4da1e0010
+  digest: sha256:57cd28e9133599edd83efaa4556a7d500b96a7d779b7774eb6e8a35d0fb30bb6
 configuration:
   brand-kit:
     name: Northstar Studio

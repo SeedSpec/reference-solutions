@@ -3,7 +3,7 @@ id: org.seedspec.examples.chore-streaks
 name: Chore Streaks
 kind: feature
 version: "1.0.0"
-target_protocol: "0.5"
+target_protocol: "0.6"
 description: Tracks consecutive approved completion streaks per child and awards optional milestone bonuses without altering base chore accounting.
 metadata:
   license: Apache-2.0

@@ -3,7 +3,7 @@ id: org.seedspec.examples.release-notes-executive
 name: Executive Release Brief
 kind: automation
 version: "1.0.0"
-target_protocol: "0.5"
+target_protocol: "0.6"
 description: Remixes Release Notes Generator into a concise customer- and leadership-ready release brief with impact tiers and zero internal engineering jargon.
 metadata:
   license: Apache-2.0
@@ -11,7 +11,7 @@ metadata:
   derived_from:
     id: org.seedspec.examples.release-notes
     version: "1.0.0"
-    digest: sha256:625b9573b2e9a0ba44890e99fb92cd56240f7bac42ae405b07082adccb4b9866
+    digest: sha256:f13d298ed059172cdae10d3e911f04c7e65e616fa591f7c1c121b10af6de9c9c
     url: https://github.com/SeedSpec/reference-solutions/blob/main/solutions/release-notes/SPEC.md
 configuration:
   variables:

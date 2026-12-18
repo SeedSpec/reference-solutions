@@ -3,7 +3,7 @@ id: org.seedspec.examples.brand-qa-auditor
 name: Brand & Technical QA Auditor
 kind: component
 version: "1.0.0"
-target_protocol: "0.5"
+target_protocol: "0.6"
 description: Optional pre-delivery quality auditor verifying loudness targets, aspect-ratio integrity, black-frame absence, and safe-zone compliance before publication.
 metadata:
   license: Apache-2.0

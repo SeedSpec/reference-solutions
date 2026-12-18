@@ -3,7 +3,7 @@ id: org.seedspec.examples.release-notes
 name: Release Notes Generator
 kind: automation
 version: "1.0.0"
-target_protocol: "0.5"
+target_protocol: "0.6"
 description: Compiles structured, categorized release notes for a configured release window from Git history and optional issue metadata.
 metadata:
   license: Apache-2.0
