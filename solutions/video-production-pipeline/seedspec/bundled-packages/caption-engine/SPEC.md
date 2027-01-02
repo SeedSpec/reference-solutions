@@ -2,8 +2,8 @@
 id: org.seedspec.examples.caption-engine
 name: Caption Engine
 kind: component
-version: "1.0.0"
-target_protocol: "0.6"
+version: "1.1.0"
+target_protocol: "0.7"
 description: Generates readable, monotonic, safe-zone-aware timed captions (SRT and WebVTT) from transcript timestamps or script pacing markers.
 metadata:
   license: Apache-2.0
