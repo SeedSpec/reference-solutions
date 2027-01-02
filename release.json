@@ -1,7 +1,6 @@
 {
   "release_version": "0.7.0",
   "protocol_family": "0.7",
-  "target_protocol": "0.6",
   "core_commit": "908b2280ea0633854b031afab7434ead7a771ac6",
   "core_dirty": false,
   "cli": "@seedspec/cli@0.7.0",

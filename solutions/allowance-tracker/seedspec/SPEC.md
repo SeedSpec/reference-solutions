@@ -2,8 +2,8 @@
 id: org.seedspec.examples.allowance-tracker
 name: Allowance Tracker
 kind: application
-version: "2.0.0"
-target_protocol: "0.6"
+version: "2.1.0"
+target_protocol: "0.7"
 description: Household chore assignment, guardian approval, and append-only allowance accounting with optional chore streaks bundled as a composable child package.
 metadata:
   license: Apache-2.0
@@ -159,8 +159,8 @@ context_modules:
         - policy-enforcement
 bundled_packages:
   - id: org.seedspec.examples.chore-streaks
-    version: "1.0.0"
-    digest: sha256:aca8a95fa3e5905cce6c03a11dd4366834db2142b6870ec11ea4ea5401ee82b6
+    version: "1.1.0"
+    digest: sha256:6e3901aa42cb73eae6a000100a9397f44f86cf70d6e486690732201c6d156bed
     path: bundled-packages/chore-streaks/SPEC.md
     optional: true
 ---

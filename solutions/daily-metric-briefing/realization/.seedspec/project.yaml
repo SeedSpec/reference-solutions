@@ -1,7 +1,7 @@
-project_version: "0.6"
+project_version: "0.7"
 package:
   path: ../seedspec
-  digest: sha256:50e63fa99814a2ce6620c95fbfd1d89758fd0afa9b4360f92d8eb80a15bd24ed
+  digest: sha256:4591b2c0e608f3d5cba61992ba7f856ee05cea43d9c63c31297971f9c480561d
 configuration:
   metric:
     object: deal

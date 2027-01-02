@@ -20,8 +20,6 @@ async function pathKind(target) {
   }
 }
 
-const targetProtocol = release.target_protocol ?? release.protocol_family;
-
 const siblingCli = path.resolve(root, "../seedspec/packages/cli/bin/seedspec.js");
 const envCli = process.env.SEEDSPEC_CLI_BIN;
 const localCli = envCli
@@ -108,9 +106,9 @@ for (const name of solutionDirs) {
   const specFile = hasSingleFile ? singleFile : path.join(dirPackage, "SPEC.md");
   const frontmatter = parseFrontmatter(await readFile(specFile, "utf8"));
 
-  if (frontmatter.target_protocol !== targetProtocol) {
+  if (frontmatter.target_protocol !== release.protocol_family) {
     throw new Error(
-      `${name} target_protocol is ${frontmatter.target_protocol}, expected ${targetProtocol}`
+      `${name} target_protocol is ${frontmatter.target_protocol}, expected ${release.protocol_family}`
     );
   }
 
@@ -211,9 +209,9 @@ for (const name of solutionDirs) {
   const projectFile = path.join(realizationDir, ".seedspec", "project.yaml");
   if ((await pathKind(projectFile)) === "file") {
     const project = parseYaml(await readFile(projectFile, "utf8"));
-    if (project.project_version !== targetProtocol) {
+    if (project.project_version !== release.protocol_family) {
       throw new Error(
-        `${name} project.yaml project_version is ${project.project_version}, expected ${targetProtocol}`
+        `${name} project.yaml project_version is ${project.project_version}, expected ${release.protocol_family}`
       );
     }
     if (path.isAbsolute(project.package?.path ?? "")) {
